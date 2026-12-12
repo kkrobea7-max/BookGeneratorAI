@@ -11,14 +11,18 @@ class TestCriticsCadenceAndSubtext(unittest.TestCase):
         self.continuity = ContinuityEditorAgent(self.mock_llm)
 
     def test_monotonous_sentence_cadence_detected(self):
-        # 6 consecutive sentences with exact same mid-length (15 words)
+        # 10 consecutive mid-length sentences: the run published novels rarely reach
         monotone_text = (
             "The courier walked into the cold stone castle while holding a sealed leather dispatch. "
             "The captain looked up from his iron table and gestured toward the flickering oil lamp. "
             "Nobody spoke as the heavy wooden doors swung shut behind the tired young royal rider. "
             "A sudden blast of winter wind rattled the tall leaded glass windows along the hall. "
             "Both men understood that their fragile military alliance was coming to a violent end. "
-            "The silver coins spilled across the dark oak desk with a loud sharp ringing sound."
+            "The silver coins spilled across the dark oak desk with a loud sharp ringing sound. "
+            "The captain counted every coin twice before he finally pushed the pile back across. "
+            "Outside the courtyard the horses stamped and snorted in the freezing grey morning air. "
+            "The courier waited without moving while the captain read the dispatch a second time. "
+            "Somewhere below them a heavy iron gate groaned open and then slammed shut again."
         )
         violations = self.anti_slop.audit_sentence_cadence(monotone_text)
         patterns = [v.phrase_or_pattern for v in violations]
