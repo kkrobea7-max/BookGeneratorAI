@@ -195,6 +195,7 @@ class RevisionBrief(BaseModel):
     craft_score: Optional[float] = Field(default=None, description="Mean rubric score; None when unreviewed")
     strengths: List[str] = Field(default_factory=list, description="What revision must preserve")
     scene_notes: List[SceneNote] = Field(default_factory=list, description="Scene-level revision notes")
+    style_probability: Optional[float] = Field(default=None, description="Style meter's estimate that the chapter reads as model-written (0-1); None when not measured")
 
 
 class StoryState(BaseModel):

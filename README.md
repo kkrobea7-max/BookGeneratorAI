@@ -49,6 +49,10 @@ Standard LLMs default to generic clichés and preachy summary endings. `BookGene
 
 ---
 
+## 📏 Measured Critic
+
+The anti-slop critic is checked against 23 published novels and fiction from 105 language models, on authors and models it was never fitted on. It fails 98.4% of model-written chapters. The old critic failed 80.4%, and it also failed 67.1% of published human chapters; the new one fails 7.4%. Each chapter's machine-likeness appears in the release report. Method, data and limits: [bench/README.md](bench/README.md).
+
 ## 🏗 Multi-Agent Pipeline Architecture
 
 ```
