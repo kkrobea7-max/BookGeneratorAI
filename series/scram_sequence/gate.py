@@ -100,6 +100,16 @@ def check_bible(n, idx, ch, text):
     return errs, words
 
 
+def narration(body):
+    keep = []
+    for line in body.splitlines():
+        letters = [c for c in line if c.isalpha()]
+        if line.strip().startswith("`") or (len(letters) > 3 and sum(c.isupper() for c in letters) / len(letters) > 0.9):
+            continue
+        keep.append(line)
+    return "\n".join(keep)
+
+
 def check_house(body):
     errs = []
     if "—" in body or re.search(r"\s–\s", body):
@@ -132,7 +142,9 @@ def gate(n, idx, ch, verbose=True):
     errs += check_house(body)
     # Clock times are this book's furniture, not colon reveals. Mask them
     # so the colon feature measures what it was fitted to measure.
-    style = assess(CLOCK.sub("2347", body))
+    # In-world documents (screens, printouts, the fax) are set as lines in
+    # capitals or code spans. They are quoted artefacts, not narration.
+    style = assess(CLOCK.sub("2347", narration(body)))
     if style["flagged"]:
         errs.append("style meter flags it as machine-like (p=%.2f): %s" % (
             style["probability"], "; ".join(r["advice"] for r in style["reasons"][:3])))
