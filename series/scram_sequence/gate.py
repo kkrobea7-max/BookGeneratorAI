@@ -104,7 +104,9 @@ def narration(body):
     keep = []
     for line in body.splitlines():
         letters = [c for c in line if c.isalpha()]
-        if line.strip().startswith("`") or (len(letters) > 3 and sum(c.isupper() for c in letters) / len(letters) > 0.9):
+        quoted = line.strip().startswith(('"', '“'))
+        if line.strip().startswith("`") or (not quoted and len(letters) > 3
+                                            and sum(c.isupper() for c in letters) / len(letters) > 0.9):
             continue
         keep.append(line)
     return "\n".join(keep)
