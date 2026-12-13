@@ -71,6 +71,10 @@ def path_for(n, ch):
     return MANUSCRIPT / f"book{n}" / f"{ch['t'].replace(':', '')}.md"
 
 
+# Named people who are not cast members but recur in the prose.
+EXTRA_NAMES = ["Matthew Cross", "Ifor Jones"]
+
+
 def check_bible(n, idx, ch, text):
     errs = []
     first = text.lstrip().splitlines()[0] if text.strip() else ""
@@ -90,11 +94,12 @@ def check_bible(n, idx, ch, text):
             for name in SURFACE.get(key, []):
                 if re.search(rf"\b{re.escape(name)}\b", body):
                     errs.append(f"names {name} before the bible seeds them ({bk}, {t})")
-    for key, info in B.CAST.items():
-        first_name, _, surname = info["name"].partition(" ")
+    full_names = [info["name"] for info in B.CAST.values()] + EXTRA_NAMES
+    for full in full_names:
+        first_name, _, surname = full.partition(" ")
         for m in re.finditer(rf"\b{re.escape(first_name)} ([A-Z][a-z]+)\b", body):
             if surname and m.group(1) != surname.split()[0]:
-                errs.append(f"wrong surname: '{m.group(0)}' (bible: {info['name']})")
+                errs.append(f"wrong surname: '{m.group(0)}' (bible: {full})")
     for line in B.SIGNATURE_LINES:
         norm = line.replace("'", "’")
         if (line in body or norm in body) and line not in ch["beat"] and norm not in ch["beat"]:
