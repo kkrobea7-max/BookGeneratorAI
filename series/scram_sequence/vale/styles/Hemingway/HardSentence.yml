@@ -1,0 +1,27 @@
+# The Hemingway Editor's yellow: a sentence "more complex than your target
+# readability score." The editor grades each sentence by the Automated
+# Readability Index, 4.71 times the letters per word, plus half the words,
+# less 21.43, rounded, and a sentence of fourteen words or more that grades
+# 10 through 13 is hard. VeryHardSentence takes grade 14 and up.
+extends: metric
+message: "Hard to read: grade %s. Split it, or trim it."
+link: https://hemingwayapp.com/help/docs/highlighted-issues
+level: suggestion
+scope: sentence
+formula: round(automated_readability)
+condition: ">= 10 && result < 14 && words >= 14"
+
+tests:
+  - name: fires
+    input: |
+      He walked down to the harbor in the last of the light, past the boats and the sheds and the men who had nothing to say to him, and he did not look at any of them. The tide was out.
+    want: |
+      1:1:Hemingway.HardSentence:Hard to read: grade 13.00. Split it, or trim it.
+  - name: clean
+    input: |
+      He walked down to the harbor in the last of the light, past the boats and the sheds and the men who said nothing. The tide was out.
+    want: ""
+  - name: short but dense
+    input: |
+      Notwithstanding the aforementioned considerations, the administration's reorganization necessitated comprehensive reevaluation.
+    want: ""
