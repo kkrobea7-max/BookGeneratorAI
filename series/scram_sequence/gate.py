@@ -90,6 +90,11 @@ def check_bible(n, idx, ch, text):
             for name in SURFACE.get(key, []):
                 if re.search(rf"\b{re.escape(name)}\b", body):
                     errs.append(f"names {name} before the bible seeds them ({bk}, {t})")
+    for key, info in B.CAST.items():
+        first_name, _, surname = info["name"].partition(" ")
+        for m in re.finditer(rf"\b{re.escape(first_name)} ([A-Z][a-z]+)\b", body):
+            if surname and m.group(1) != surname.split()[0]:
+                errs.append(f"wrong surname: '{m.group(0)}' (bible: {info['name']})")
     for line in B.SIGNATURE_LINES:
         norm = line.replace("'", "’")
         if (line in body or norm in body) and line not in ch["beat"] and norm not in ch["beat"]:
