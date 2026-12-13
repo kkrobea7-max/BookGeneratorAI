@@ -21,6 +21,7 @@ from schemas.models import (
 )
 from generator.llm_client import LlmClient
 from generator.json_parser import generate_validated, StructuredOutputError
+from agents import style_meter
 from prompts.system_prompts import (
     FORBIDDEN_SLOP_PATTERNS,
     TAMIL_FORBIDDEN_SLOP_PATTERNS,
@@ -111,6 +112,23 @@ class ContinuityEditorAgent:
 
 
 class AntiSlopEditorAgent:
+    """Mechanical prose checks.
+
+    Every threshold below was set against published fiction (see
+    bench/README.md): a rule that fails a large share of Hemingway or
+    Christie chapters is noise, not a standard.
+    """
+
+    # Longest run of 12-22 word sentences, and of sentences sharing an
+    # opening word, that published novels rarely exceed (about 2% of chapters).
+    MONOTONE_RUN = 10
+    OPENER_RUN = 6
+    # Filter phrases per 1,000 words; published novels exceed 2 in under 1% of chapters.
+    FILTER_DENSITY = 2.0
+    # Below this the style meter's rates are too noisy to judge.
+    STYLE_MIN_WORDS = 800
+    STYLE_PREFIX = "Machine-like style"
+
     def __init__(self, llm_client: LlmClient):
         self.llm = llm_client
 
@@ -132,10 +150,12 @@ class AntiSlopEditorAgent:
                     replacement_suggestion=f"Remove or replace '{pattern}' with vivid, original prose."
                 ))
 
-        # Check for perceptual filter words in English prose
+        # Perceptual filter words: published novels use them, so only a dense cluster is a problem
         if not is_tamil:
-            for filter_pattern in PERCEPTUAL_FILTER_PATTERNS:
-                if filter_pattern in text_lower:
+            word_count = max(len(chapter_text.split()), 1)
+            found = {p: text_lower.count(p) for p in PERCEPTUAL_FILTER_PATTERNS if p in text_lower}
+            if sum(found.values()) * 1000 / word_count > self.FILTER_DENSITY:
+                for filter_pattern in found:
                     violations.append(AntiSlopViolation(
                         phrase_or_pattern=filter_pattern,
                         line_snippet=self._snippet(chapter_text, filter_pattern),
@@ -147,6 +167,9 @@ class AntiSlopEditorAgent:
         violations.extend(self.audit_sentence_cadence(chapter_text, is_tamil=is_tamil))
 
         violations.extend(self.audit_repetition(chapter_text))
+
+        if not is_tamil:
+            violations.extend(self.audit_style(chapter_text))
 
         # Check for preachy conclusion at end of chapter text
         lines = [l.strip() for l in chapter_text.split("\n") if l.strip()]
@@ -161,6 +184,34 @@ class AntiSlopEditorAgent:
                     replacement_suggestion="Strip final summary paragraph. End on concrete scene action or cliffhanger."
                 ))
 
+        return violations
+
+    def audit_style(self, chapter_text: str) -> List[AntiSlopViolation]:
+        """Flags a chapter whose measured style sits with model fiction, not published fiction."""
+        if len(chapter_text.split()) < self.STYLE_MIN_WORDS:
+            return []
+        verdict = style_meter.assess(chapter_text)
+        if not verdict["flagged"]:
+            return []
+        violations = []
+        for reason in verdict["reasons"]:
+            name = reason["feature"]
+            snippet = f"{style_meter.FEATURES[name]}: {reason['value']} (published novels: {reason['human_range'][0]}-{reason['human_range'][1]})."
+            if name == "lexicon" and verdict["top_lexicon"]:
+                snippet += " Most frequent: " + ", ".join(f"'{w}' x{n}" for w, n in verdict["top_lexicon"])
+            violations.append(AntiSlopViolation(
+                phrase_or_pattern=f"{self.STYLE_PREFIX}: {name}",
+                line_snippet=snippet,
+                reason=f"Style meter rates this chapter {verdict['probability']:.0%} likely model-written; this feature pushed it there.",
+                replacement_suggestion=reason["advice"],
+            ))
+        if not violations:
+            violations.append(AntiSlopViolation(
+                phrase_or_pattern=f"{self.STYLE_PREFIX}: overall",
+                line_snippet=f"Rated {verdict['probability']:.0%} likely model-written; no single feature is out of the published range.",
+                reason="Several style features each lean toward model fiction.",
+                replacement_suggestion="Revise for specificity: concrete nouns, plain 'said', fewer similes and colon reveals.",
+            ))
         return violations
 
     @staticmethod
@@ -185,12 +236,13 @@ class AntiSlopEditorAgent:
 
         sentences = [s.strip() for s in re.split(r'(?<=[.!?])\s+', prose) if s.strip()]
         openers = [re.sub(r'^\W+', '', s).split(" ")[0].lower() for s in sentences]
-        for i in range(len(openers) - 3):
-            if openers[i] and len(set(openers[i:i + 4])) == 1:
+        run = self.OPENER_RUN
+        for i in range(len(openers) - run + 1):
+            if openers[i] and len(set(openers[i:i + run])) == 1:
                 violations.append(AntiSlopViolation(
                     phrase_or_pattern="Repeated sentence opener",
-                    line_snippet=" ".join(sentences[i:i + 4])[:120],
-                    reason=f"Four consecutive sentences open with '{openers[i]}'.",
+                    line_snippet=" ".join(sentences[i:i + run])[:120],
+                    reason=f"{run} consecutive sentences open with '{openers[i]}'.",
                     replacement_suggestion="Vary the sentence openings unless the repetition is a deliberate effect."
                 ))
                 break
@@ -210,15 +262,15 @@ class AntiSlopEditorAgent:
 
         word_counts = [len(s.split()) for s in sentences]
 
-        # 1. Check for 5+ consecutive monotonous mid-length sentences (12-22 words)
+        # 1. A long run of mid-length sentences (12-22 words)
         monotone_streak = 0
         for wc in word_counts:
             if 12 <= wc <= 22:
                 monotone_streak += 1
-                if monotone_streak >= 5:
+                if monotone_streak >= self.MONOTONE_RUN:
                     violations.append(AntiSlopViolation(
                         phrase_or_pattern="Monotonous Sentence Cadence",
-                        line_snippet="Detected 5+ consecutive sentences with monotonous mid-length (12-22 words).",
+                        line_snippet=f"Detected {self.MONOTONE_RUN}+ consecutive sentences with monotonous mid-length (12-22 words).",
                         reason="Monotonous sentence rhythm causes reader fatigue (violates Gary Provost rule).",
                         replacement_suggestion="Vary sentence length: intercut punchy 2-5 word statements with sweeping 25+ word sensory sentences."
                     ))
@@ -319,6 +371,9 @@ class MasterAdversarialReviewer:
         )
         scenes = scenes or [chapter_text]
         scene_notes = self._mechanical_scene_notes(scenes, slop_violations)
+        style_probability = None
+        if lang.lower() not in ("tamil", "ta") and len(chapter_text.split()) >= AntiSlopEditorAgent.STYLE_MIN_WORDS:
+            style_probability = style_meter.assess(chapter_text)["probability"]
 
         craft_scores, craft_score, strengths = {}, None, []
         unreviewed = False
@@ -353,13 +408,24 @@ class MasterAdversarialReviewer:
             craft_scores=craft_scores,
             craft_score=craft_score,
             strengths=strengths,
-            scene_notes=scene_notes
+            scene_notes=scene_notes,
+            style_probability=style_probability
         )
 
     @staticmethod
     def _mechanical_scene_notes(scenes: List[str], violations: List[AntiSlopViolation]) -> List[SceneNote]:
         notes = []
+        style = [v for v in violations if v.phrase_or_pattern.startswith(AntiSlopEditorAgent.STYLE_PREFIX)]
+        if style:
+            # Revise the scenes that read most like model fiction, not the whole chapter
+            ranked = sorted(range(len(scenes)), key=lambda i: -style_meter.assess(scenes[i])["probability"])
+            targets = [i for i in ranked if style_meter.assess(scenes[i])["flagged"]] or ranked[:1]
+            for i in sorted(targets):
+                for v in style:
+                    notes.append(SceneNote(scene=i + 1, problem=f"{v.phrase_or_pattern}. {v.line_snippet}", fix=v.replacement_suggestion))
         for violation in violations:
+            if violation in style:
+                continue
             pattern = violation.phrase_or_pattern.lower()
             located = [i for i, s in enumerate(scenes, start=1) if pattern in s.lower()]
             for scene in located:

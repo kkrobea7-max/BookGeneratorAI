@@ -1,0 +1,136 @@
+{
+  "about": "Fitted by bench/train_style_meter.py on the train split of bench/corpus.py. Do not edit by hand.",
+  "features": [
+    "lexicon",
+    "colons",
+    "not_but",
+    "sentence_length",
+    "paragraph_length",
+    "one_sentence_paragraphs",
+    "dialogue",
+    "length_variation",
+    "questions",
+    "similes",
+    "something",
+    "the_way",
+    "said"
+  ],
+  "mean": {
+    "lexicon": 1.813237,
+    "colons": 1.111134,
+    "not_but": 0.323752,
+    "sentence_length": 2.477007,
+    "paragraph_length": 3.61166,
+    "one_sentence_paragraphs": 0.171798,
+    "dialogue": 0.195703,
+    "length_variation": 0.559453,
+    "questions": 1.836107,
+    "similes": 1.034132,
+    "something": 1.003197,
+    "the_way": 0.374174,
+    "said": 1.139306
+  },
+  "scale": {
+    "lexicon": 0.643402,
+    "colons": 0.791722,
+    "not_but": 0.322724,
+    "sentence_length": 0.29575,
+    "paragraph_length": 0.479976,
+    "one_sentence_paragraphs": 0.11432,
+    "dialogue": 0.116927,
+    "length_variation": 0.089868,
+    "questions": 0.629664,
+    "similes": 0.470791,
+    "something": 0.521688,
+    "the_way": 0.362345,
+    "said": 0.679335
+  },
+  "weights": {
+    "lexicon": 2.096241,
+    "colons": 1.65448,
+    "not_but": 0.611183,
+    "sentence_length": -3.1002,
+    "paragraph_length": -2.263815,
+    "one_sentence_paragraphs": -0.79408,
+    "dialogue": -1.231678,
+    "length_variation": -0.512283,
+    "questions": -1.451871,
+    "similes": 1.926661,
+    "something": 1.455287,
+    "the_way": 0.439879,
+    "said": -1.663059
+  },
+  "bias": 3.804665,
+  "threshold": -0.245139,
+  "human_range": {
+    "lexicon": [
+      0.633,
+      2.92,
+      6.525
+    ],
+    "colons": [
+      0.0,
+      0.651,
+      5.577
+    ],
+    "not_but": [
+      0.0,
+      0.321,
+      0.973
+    ],
+    "sentence_length": [
+      8.326,
+      13.729,
+      20.827
+    ],
+    "paragraph_length": [
+      20.079,
+      46.106,
+      111.704
+    ],
+    "one_sentence_paragraphs": [
+      0.028,
+      0.237,
+      0.418
+    ],
+    "dialogue": [
+      0.0,
+      0.284,
+      0.7
+    ],
+    "length_variation": [
+      0.454,
+      0.712,
+      1.078
+    ],
+    "questions": [
+      0.0,
+      5.554,
+      16.727
+    ],
+    "similes": [
+      0.0,
+      0.988,
+      3.268
+    ],
+    "something": [
+      0.0,
+      0.661,
+      2.304
+    ],
+    "the_way": [
+      0.0,
+      0.324,
+      0.986
+    ],
+    "said": [
+      0.0,
+      4.083,
+      18.96
+    ]
+  },
+  "train_counts": {
+    "human": 521,
+    "machine": 2184
+  }
+}

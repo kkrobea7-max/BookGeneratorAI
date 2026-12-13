@@ -142,9 +142,13 @@ Return ONLY JSON: {{"arc_score": 1-10, "problems": ["specific structural problem
         ]
         if result["blockers"]:
             lines += ["## Blockers", ""] + [f"- {b}" for b in result["blockers"]] + [""]
-        lines += ["## Chapter Scores", "", "| Chapter | Score | Passed |", "|---|---|---|"]
+        lines += ["## Chapter Scores", "",
+                  "Machine-likeness is the style meter's estimate that a chapter reads as model-written, "
+                  "measured against published novels.", "",
+                  "| Chapter | Score | Machine-likeness | Passed |", "|---|---|---|---|"]
         for num, chapter_brief in sorted(briefs.items()):
-            lines.append(f"| {num} | {chapter_brief.craft_score} | {'yes' if chapter_brief.passed_audit else 'no'} |")
+            likeness = "n/a" if chapter_brief.style_probability is None else f"{chapter_brief.style_probability:.0%}"
+            lines.append(f"| {num} | {chapter_brief.craft_score} | {likeness} | {'yes' if chapter_brief.passed_audit else 'no'} |")
         lines += ["", "## Required Human Steps", ""] + [f"- [ ] {item}" for item in HUMAN_CHECKLIST] + [""]
         path = os.path.join(directory, "release_report.md")
         with open(path, "w", encoding="utf-8") as f:
