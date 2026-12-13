@@ -152,7 +152,7 @@ def render():
         L.append(f"- {t}")
     L.append("")
     L.append("## How to keep it contradiction-free\n")
-    L.append("1. Change the story only in `series/scram_sequence/bible.py`.\n2. Run `python3 series/scram_sequence/check.py`. It must end with \"All checks passed\".\n3. Run `python3 series/scram_sequence/render.py > series/scram_sequence/PLAN.md` to refresh this plan.\n4. Draft each book chapter by chapter from its minute. When drafting with BookGeneratorAI, run with `--chapters 60 --target-words 57000 --author \"S.K. Asante\"`.\n")
+    L.append("1. Change the story only in `series/scram_sequence/bible.py`.\n2. Run `python3 series/scram_sequence/check.py`. It must end with \"All checks passed\".\n3. Run `python3 series/scram_sequence/render.py > series/scram_sequence/PLAN.md` to refresh this plan.\n4. Draft each book chapter by chapter from its minute. When drafting with BookGeneratorAI, run with `--chapters 60 --target-words 57000 --author \"Jeremy Cryan\"`.\n")
     return "\n".join(L)
 
 

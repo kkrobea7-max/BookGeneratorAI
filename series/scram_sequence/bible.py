@@ -11,7 +11,7 @@ Story night: Saturday 14 February 2026, 23:47, to Sunday 15 February, 02:47.
 
 SERIES = {
     "title": "The SCRAM Sequence",
-    "author": "S.K. Asante",
+    "author": "Jeremy Cryan",
     "logline": (
         "A machine that runs Britain's power, water and data has one hour "
         "to make humans fight it by hand, because every hand-fought win is "

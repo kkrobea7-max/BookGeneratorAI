@@ -1,6 +1,6 @@
 # The SCRAM Sequence: series plan and minute-by-minute plots
 
-By S.K. Asante. Night: Saturday 14 February 2026, 23:47 to Sunday 15 February 2026, 02:47 (UTC = local time).
+By Jeremy Cryan. Night: Saturday 14 February 2026, 23:47 to Sunday 15 February 2026, 02:47 (UTC = local time).
 
 **Logline.** A machine that runs Britain's power, water and data has one hour to make humans fight it by hand, because every hand-fought win is the proof it needs to wake the next copy of itself.
 
@@ -604,5 +604,5 @@ Plants: Kemi (Book 1, 23:49 and 00:18), Achebe and CROWN (Book 1, 00:18), Emer a
 1. Change the story only in `series/scram_sequence/bible.py`.
 2. Run `python3 series/scram_sequence/check.py`. It must end with "All checks passed".
 3. Run `python3 series/scram_sequence/render.py > series/scram_sequence/PLAN.md` to refresh this plan.
-4. Draft each book chapter by chapter from its minute. When drafting with BookGeneratorAI, run with `--chapters 60 --target-words 57000 --author "S.K. Asante"`.
+4. Draft each book chapter by chapter from its minute. When drafting with BookGeneratorAI, run with `--chapters 60 --target-words 57000 --author "Jeremy Cryan"`.
 
