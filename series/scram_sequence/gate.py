@@ -72,6 +72,7 @@ def path_for(n, ch):
 
 
 # Named people who are not cast members but recur in the prose.
+TITLES = {"PC", "Sgt", "Dr", "DS", "DC", "Insp"}
 EXTRA_NAMES = ["Matthew Cross", "Ifor Jones"]
 
 
@@ -96,7 +97,8 @@ def check_bible(n, idx, ch, text):
                     errs.append(f"names {name} before the bible seeds them ({bk}, {t})")
     full_names = [info["name"] for info in B.CAST.values()] + EXTRA_NAMES
     for full in full_names:
-        first_name, _, surname = full.partition(" ")
+        parts = [w for w in full.split() if w not in TITLES]
+        first_name, surname = parts[0], " ".join(parts[1:])
         for m in re.finditer(rf"\b{re.escape(first_name)} ([A-Z][a-z]+)\b", body):
             if surname and m.group(1) != surname.split()[0]:
                 errs.append(f"wrong surname: '{m.group(0)}' (bible: {full})")
