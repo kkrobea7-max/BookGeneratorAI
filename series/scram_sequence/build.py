@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT))
 
 import bible as B  # noqa: E402
 import gate as G  # noqa: E402
+import typeset  # noqa: E402
 from tools.epub_compiler import compile_epub  # noqa: E402
 
 
@@ -36,7 +37,7 @@ def build(n, out=None):
         words = ["One", "Two", "Three"]
         for i, c in enumerate(chs, 1):
             text = G.path_for(n, c).read_text(encoding="utf-8")
-            body = text.split("\n", 1)[1].strip()
+            body = typeset.curl(text.split("\n", 1)[1].strip())
             head = ""
             if c["t"] in acts:
                 k, name = acts[c["t"]]
